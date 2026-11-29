@@ -77,7 +77,7 @@ export async function handleMessage(sock, msg) {
   // @lid in another (or even message-to-message), and owner/sudo checks
   // that compare against a stored PN JID would inconsistently deny someone
   // who genuinely is the owner.
-  const fromJid = resolveFromJid(msg.key);
+  const fromJid = resolveFromJid(msg.key, sock);
   const text = extractText(msg).trim();
 
   for (const listener of getMessageListeners()) {
