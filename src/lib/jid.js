@@ -27,7 +27,19 @@ export function normalizeJid(jid, altJid) {
 // fallback handler.js already used, just alt-aware:
 // - group message: key.participant (+ key.participantAlt)
 // - DM: key.remoteJid (+ key.remoteJidAlt)
-export function resolveFromJid(key) {
-  if (key.participant) return normalizeJid(key.participant, key.participantAlt);
-  return normalizeJid(key.remoteJid, key.remoteJidAlt);
+export function resolveFromJid(key, sock) {
+  // Messages sent from the bot's own number (fromMe): remoteJid is the
+  // *recipient* in a DM and participant is often missing/unmapped in groups,
+  // so the key can't be trusted to identify the sender. The sender is us.
+  if (key.fromMe && sock?.user) {
+    const self = sock.user.id || sock.user.lid;
+    if (self) return stripDevice(normalizeJid(self, null));
+  }
+  if (key.participant) return stripDevice(normalizeJid(key.participant, key.participantAlt));
+  return stripDevice(normalizeJid(key.remoteJid, key.remoteJidAlt));
+}
+
+// "2348012345678:12@s.whatsapp.net" -> "2348012345678@s.whatsapp.net"
+function stripDevice(jid) {
+  return jid ? jid.replace(/:\d+(?=@)/, "") : jid;
 }
